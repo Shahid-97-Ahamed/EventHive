@@ -3,6 +3,7 @@ import  cors from "cors";
 import { AppError } from "./utils/AppError";
 import { errorHandler } from "./middleware/error.middleware";
 import { authRouter } from "./modules/auth/auth.route";
+import { eventRouter } from "./modules/event/event.route";
 const app:Application =express(); 
 
 app.use(cors())
@@ -17,6 +18,8 @@ app.get("/",(req:Request,res:Response)=>{
 
 app.use("/api/v1/auth",authRouter);
 
+//for event router
+app.use("/api/v1/events",eventRouter)
 //if any typr if route don't match!!!
 app.use((_req,_res,next)=>{
     next(new AppError(404,"Route not found"));

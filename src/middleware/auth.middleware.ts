@@ -4,7 +4,7 @@ import { RequestHandler } from "express";
 import { AppError } from "../utils/AppError";
 import jwt from "jsonwebtoken";
 import config from "../config/env";
-import { AuthUser } from "../types/express";
+import type { AuthUser } from "../types/express";
 
 export const authenticate:RequestHandler=(req,_res,next)=>{
     const header =req.headers.authorization;
