@@ -29,5 +29,15 @@ export const eventRepository = {
         const result = await pool.query(`
             SELECT * FROM events ORDER BY created_at DESC`)
             return result.rows
+    },
+    findId:async(id:number)=>{
+        const result =await pool.query(`
+            SELECT * FROM events WHERE id =$1`,[id]);
+        return result.rows[0]
+    },
+    findOrganizer:async(organizerId:number)=>{
+        const result =await pool.query(`SELECT id,name,email FROM users WHERE id =$1`,[organizerId])
+        return result.rows[0]
     }
+        
 }
