@@ -1,5 +1,5 @@
 import { pool } from '../../config/db';
-import { CreateEventInput } from './event.validation';
+import { CreateEventInput, UpdateEventInput } from './event.validation';
 export const eventRepository = {
     create: async (organizerId: number, input: CreateEventInput) => {
         const result = await pool.query(`
@@ -28,16 +28,58 @@ export const eventRepository = {
         }
         const result = await pool.query(`
             SELECT * FROM events ORDER BY created_at DESC`)
-            return result.rows
+        return result.rows
     },
-    findId:async(id:number)=>{
-        const result =await pool.query(`
-            SELECT * FROM events WHERE id =$1`,[id]);
+    findId: async (id: number) => {
+        const result = await pool.query(`
+            SELECT * FROM events WHERE id =$1`, [id]);
         return result.rows[0]
     },
-    findOrganizer:async(organizerId:number)=>{
-        const result =await pool.query(`SELECT id,name,email FROM users WHERE id =$1`,[organizerId])
+    findOrganizer: async (organizerId: number) => {
+        const result = await pool.query(`SELECT id,name,email FROM users WHERE id =$1`, [organizerId])
         return result.rows[0]
-    }
-        
+    },
+    getSoldSeats: async (eventId: number) => {
+        const result = await pool.query(`
+            SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+            FROM bookings
+            WHERE event_id = $1 AND status = 'confirmed'`, [eventId]);
+        return Number(result.rows[0].sold);
+    },
+    update: async (id: number, input: UpdateEventInput, availableSeats?: number) => {
+        const fields = ["title", "description", "category", "date", "location", "total_seats", "price"] as const;
+        const sets: string[] = [];
+        const values: unknown[] = [];
+
+        for (const field of fields) {
+            const value = input[field];
+            if (value !== undefined) {
+                values.push(value);
+                sets.push(`${field} = $${values.length}`);
+            }
+        }
+        if (availableSeats !== undefined) {
+            values.push(availableSeats);
+            sets.push(`available_seats = $${values.length}`);
+        }
+        sets.push("updated_at = NOW()");
+
+        values.push(id);
+        const result = await pool.query(
+            `UPDATE events SET ${sets.join(", ")} WHERE id = $${values.length} RETURNING *`,
+            values,
+        );
+        return result.rows[0];
+    },
+
+    countConfirmedBookings: async (eventId: number) => {
+        const result = await pool.query(`
+            SELECT COUNT(*) AS count FROM bookings
+            WHERE event_id = $1 AND status = 'confirmed'`, [eventId]);
+        return Number(result.rows[0].count);
+    },
+    remove: async (id: number) => {
+        await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+    },
+
 }
