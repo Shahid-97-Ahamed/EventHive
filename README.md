@@ -4,7 +4,7 @@ A backend API for event creation and ticket booking. Organizers create and manag
 
 - **Live URL:** https://eventhive-api-bay.vercel.app
 - **Repository:** https://github.com/Shahid-97-Ahamed/EventHive
-- **Video explanation:** `[ADD_YOUR_VIDEO_LINK_HERE](https://drive.google.com/drive/folders/1hRvEwPvAK3kIlcUEuvlhArkpMNKwtBh9?usp=sharing)`
+- **Video explanation:** `[ADD_YOUR_VIDEO_LINK_HERE](https://drive.google.com/drive/folders/1hRvEwPvAK3kIlcUEuvlhArkpMNKwtBh9?usp=sharing)]`
 
 ## Tech Stack
 
