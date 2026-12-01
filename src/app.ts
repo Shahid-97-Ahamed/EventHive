@@ -21,12 +21,13 @@ app.use("/api/v1/auth",authRouter);
 
 //for event router
 app.use("/api/v1/events",eventRouter)
+
+app.use("/api/v1/bookings",bookingRouter)
 //if any typr if route don't match!!!
 app.use((_req,_res,next)=>{
     next(new AppError(404,"Route not found"));
 })
 
-app.use("/api/v1/bookings",bookingRouter)
 
 //at last
 app.use(errorHandler)
