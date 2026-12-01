@@ -4,6 +4,8 @@ A backend API for event creation and ticket booking. Organizers create and manag
 
 - **Live URL:** https://eventhive-api-bay.vercel.app
 - **Repository:** https://github.com/Shahid-97-Ahamed/EventHive
+-   - Question 3: SQL Injection and Parameterized Queries
+  - Question 5: Centralized Error Handling
 - **Video explanation:** [Watch the interview videos](https://drive.google.com/drive/folders/1hRvEwPvAK3kIlcUEuvlhArkpMNKwtBh9?usp=sharing)
 ## Tech Stack
 
