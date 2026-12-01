@@ -51,4 +51,32 @@ export const bookingService = {
             },
         }));
     },
+
+        cancel: async (bookingId: number, userId: number) => {
+        const booking = await bookingRepository.findById(bookingId);
+        if (!booking) {
+            throw new AppError(404, "Booking not found");
+        }
+        if (booking.attendee_id !== userId) {
+            throw new AppError(403, "Forbidden: you can only cancel your own booking");
+        }
+        if (booking.status === "cancelled") {
+            throw new AppError(409, "Booking is already cancelled");
+        }
+
+        const event = await eventRepository.findId(booking.event_id);
+        if (new Date(event.date).getTime() < Date.now()) {
+            throw new AppError(400, "Cannot cancel booking after the event date has passed");
+        }
+
+        const cancelled = await bookingRepository.cancelBooking(
+            booking.id,
+            booking.event_id,
+            booking.tickets_booked,
+        );
+        if (!cancelled) {
+            throw new AppError(409, "Booking is already cancelled");
+        }
+        return cancelled;
+    },
 };

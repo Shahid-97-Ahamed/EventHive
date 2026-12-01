@@ -54,4 +54,46 @@ export const bookingRepository = {
         );
         return result.rows;
     },
+
+        findById: async (id: number) => {
+        const result = await pool.query(
+            `SELECT * FROM bookings WHERE id = $1`,
+            [id],
+        );
+        return result.rows[0];
+    },
+
+    cancelBooking: async (bookingId: number, eventId: number, ticketsBooked: number) => {
+        const client = await pool.connect();
+        try {
+            await client.query("BEGIN");
+
+            const result = await client.query(
+                `UPDATE bookings
+                 SET status = 'cancelled', updated_at = NOW()
+                 WHERE id = $1 AND status = 'confirmed'
+                 RETURNING *`,
+                [bookingId],
+            );
+            if (result.rowCount === 0) {
+                await client.query("ROLLBACK");
+                return null;
+            }
+
+            await client.query(
+                `UPDATE events
+                 SET available_seats = available_seats + $1
+                 WHERE id = $2`,
+                [ticketsBooked, eventId],
+            );
+
+            await client.query("COMMIT");
+            return result.rows[0];
+        } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+        } finally {
+            client.release();
+        }
+    },
 };
